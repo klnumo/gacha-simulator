@@ -10,8 +10,6 @@ A loot-box (gacha) simulator with a REST API in Scala (Akka HTTP, Slick, Postgre
 
 University project for the Scala and Docker course (5th semester, KazNU).
 
-> TODO: add a live demo link if the Azure deployment is still online.
-
 ## Architecture
 
 ```text
@@ -125,10 +123,6 @@ sbt test
 ```
 
 `GachaServiceTest` checks a single pull, the guaranteed Legendary at the pity limit, pull cost and the rarity distribution of a 10 000-pull simulation. CI runs `sbt test`, then checks the Compose file and builds the Docker image.
-
-## My role
-
-> TODO: confirm whether this was a solo project and describe your part.
 
 ## Кратко на русском
 
