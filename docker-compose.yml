@@ -1,0 +1,83 @@
+services:
+  # PostgreSQL база данных
+  postgres:
+    image: postgres:16-alpine
+    container_name: gacha-postgres
+    environment:
+      POSTGRES_DB: gacha_db
+      POSTGRES_USER: gacha_user
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env (see .env.example)}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - gacha-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gacha_user -d gacha_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis для кеширования
+  redis:
+    image: redis:7-alpine
+    container_name: gacha-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - gacha-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Scala приложение
+  gacha-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gacha-app
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=jdbc:postgresql://postgres:5432/gacha_db
+      - DATABASE_USER=gacha_user
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
+      - EMAIL_SENDER_ADDRESS=${EMAIL_SENDER_ADDRESS:-}
+      - AZURE_COMMUNICATION_CONNECTION_STRING=${AZURE_COMMUNICATION_CONNECTION_STRING:-}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - gacha-network
+    restart: unless-stopped
+
+  # Nginx для фронтенда
+  nginx:
+    image: nginx:alpine
+    container_name: gacha-frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    networks:
+      - gacha-network
+    depends_on:
+      - gacha-app
+
+networks:
+  gacha-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:

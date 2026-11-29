@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gacha Simulator v1.2 - Крути свою удачу!</title>
+    <link rel="icon" type="image/png" href="camel.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Intro Page -->
+    <div id="intro-page" class="landing-container">
+        <div class="landing-content">
+            <h1 class="landing-title">Gacha Simulator</h1>
+            <p class="landing-subtitle">Испытай свою удачу, собери коллекцию легендарных героев и стань лучшим игроком!</p>
+            
+            <div class="auth-box">
+                <div id="intro-buttons">
+                    <button class="btn-primary" onclick="showAuthModal('login')">Войти</button>
+                    <button class="btn-secondary" onclick="showAuthModal('register')">Регистрация</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container hidden" id="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎲 Gacha Simulator</h1>
+            <div class="user-info" id="userInfo">
+                <span id="username">Загрузка...</span>
+                <span id="roleBadge" class="role-badge hidden" style="background: #ff4757; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8em; margin-right: 5px;">ADMIN</span>
+                <div class="level-info" style="margin-right: 15px; font-size: 0.9em;">
+                    <span id="userLevel">Lvl 1</span>
+                    <span id="userXp" style="color: #aaa;">(0/1000)</span>
+                </div>
+                <div class="currency">
+                    <span class="currency-icon">💎</span>
+                    <span id="currencyAmount">0</span>
+                    <button id="addCurrencyBtn" class="add-currency-btn" title="Получить 1000 алмазов">+</button>
+                </div>
+                <button id="logoutBtn" class="logout-btn" title="Выйти">🚪</button>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="gacha">Gacha</button>
+            <button class="nav-tab" data-tab="collection">Коллекция</button>
+            <button class="nav-tab" data-tab="stats">Статистика</button>
+            <button class="nav-tab" data-tab="leaderboard">Топ Игроков</button>
+            <button class="nav-tab" data-tab="flappy">Flappy Bird</button>
+            <button class="nav-tab" data-tab="snake">Snake</button>
+            <button class="nav-tab hidden" id="adminTabBtn" data-tab="admin">Админка</button>
+        </nav>
+
+        <!-- Admin Tab -->
+        <div class="tab-content" id="admin-tab">
+            <h2>🛠️ Панель Администратора</h2>
+            
+            <div class="danger-zone">
+                <h3>🔥 Глобальные действия</h3>
+                <button id="adminClearLeaderboardBtn" class="btn-danger">Очистить таблицу лидеров</button>
+            </div>
+
+            <div class="admin-actions">
+                <button id="refreshUsersBtn" class="btn-secondary">Обновить список</button>
+            </div>
+            <div class="users-table-container">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Currency</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Users will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Leaderboard Tab -->
+        <div class="tab-content" id="leaderboard-tab">
+            <h2>🏆 Топ Игроков по Уровню</h2>
+            <div class="leaderboards-section">
+                <button class="btn-secondary" onclick="loadLeaderboard('level')">Обновить</button>
+                <div id="levelLeaderboardContainer" style="max-width: 600px; margin: 10px auto;">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Player</th>
+                                <th>Level</th>
+                                <th>Last Active</th>
+                            </tr>
+                        </thead>
+                        <tbody id="levelLeaderboardBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flappy Bird Tab -->
+        <div class="tab-content" id="flappy-tab">
+            <div class="game-wrapper">
+                <h2>🐦 Flappy Gems</h2>
+                <p>Летай через трубы! (1 очко = 10 алмазов + 5 XP)</p>
+                
+                <div style="position: relative; display: inline-block; margin: 20px 0;">
+                    <canvas id="flappy-canvas" width="400" height="500" style="border: 4px solid #333; border-radius: 8px; background: #70c5ce;"></canvas>
+                    <div id="game-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(0,0,0,0.5); color: white;">
+                        <h3 id="game-message">Нажми Старт</h3>
+                        <button id="start-game-btn" class="btn-primary" style="margin-top: 10px;">Старт</button>
+                    </div>
+                </div>
+                
+                <div class="game-controls">
+                    <p>Управление: Клик мышкой или Пробел</p>
+                </div>
+
+                <div class="leaderboards-section" style="margin-top: 20px;">
+                    <h3>🏆 Таблица Лидеров (Flappy Bird)</h3>
+                    <button class="btn-secondary" onclick="loadLeaderboard('flappy')">Обновить</button>
+                    <div id="flappyLeaderboardContainer" style="max-width: 600px; margin: 10px auto;">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Score</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="flappyLeaderboardBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snake Tab -->
+        <div class="tab-content" id="snake-tab">
+            <div class="game-wrapper">
+                <h2>🐍 Snake</h2>
+                <p>Собирай еду! (1 очко = 5 алмазов + 10 XP)</p>
+                
+                <div style="position: relative; display: inline-block; margin: 20px 0;">
+                    <canvas id="snakeCanvas" width="400" height="400" style="border: 4px solid #333; border-radius: 8px; background: #f0f0f0;"></canvas>
+                    <div style="position: absolute; top: 10px; left: 10px; color: #333; font-weight: bold;">Score: <span id="snakeScore">0</span></div>
+                    <button id="startSnakeBtn" class="btn-primary" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">Старт</button>
+                </div>
+                
+                <div class="game-controls">
+                    <p>Управление: Стрелки (ПК) или Кнопки (Телефон)</p>
+                </div>
+
+                <!-- Mobile Controls for Snake -->
+                <div class="mobile-controls">
+                    <button class="control-btn up" id="snakeUp">⬆️</button>
+                    <button class="control-btn left" id="snakeLeft">⬅️</button>
+                    <button class="control-btn down" id="snakeDown">⬇️</button>
+                    <button class="control-btn right" id="snakeRight">➡️</button>
+                </div>
+
+                <div class="leaderboards-section" style="margin-top: 20px;">
+                    <h3>🏆 Таблица Лидеров (Snake)</h3>
+                    <button class="btn-secondary" onclick="loadLeaderboard('snake')">Обновить</button>
+                    <div id="snakeLeaderboardContainer" style="max-width: 600px; margin: 10px auto;">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Score</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="snakeLeaderboardBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gacha Tab -->
+        <div class="tab-content active" id="gacha-tab">
+            <div class="gacha-banner">
+                <h2>⭐ Стандартный Баннер</h2>
+                <p class="banner-description">Получите легендарных персонажей и редкие предметы!</p>
+                
+                <div class="pull-buttons">
+                    <button class="pull-btn single-pull" id="singlePull">
+                        <span class="btn-text">Одиночный Pull</span>
+                        <span class="btn-cost">💎 160</span>
+                    </button>
+                    <button class="pull-btn ten-pull" id="tenPull">
+                        <span class="btn-text">10x Pull</span>
+                        <span class="btn-cost">💎 1600</span>
+                    </button>
+                </div>
+
+                <div class="pity-counter">
+                    <span>Pity: <strong id="pityCount">0</strong>/90</span>
+                    <div class="pity-bar">
+                        <div class="pity-progress" id="pityProgress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pull Results Animation -->
+            <div class="pull-results hidden" id="pullResults">
+                <h3>Результаты Pull!</h3>
+                <div class="results-grid" id="resultsGrid"></div>
+                <button class="close-results" id="closeResults">Закрыть</button>
+            </div>
+        </div>
+
+        <!-- Collection Tab -->
+        <div class="tab-content" id="collection-tab">
+            <h2>📦 Моя Коллекция</h2>
+            <div class="collection-filters">
+                <button class="filter-btn active" data-rarity="all">Все</button>
+                <button class="filter-btn legendary" data-rarity="LEGENDARY">Legendary</button>
+                <button class="filter-btn epic" data-rarity="EPIC">Epic</button>
+                <button class="filter-btn rare" data-rarity="RARE">Rare</button>
+                <button class="filter-btn common" data-rarity="COMMON">Common</button>
+            </div>
+            <div class="collection-grid" id="collectionGrid">
+                <p class="loading">Загрузка коллекции...</p>
+            </div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div class="tab-content" id="stats-tab">
+            <h2>📊 Статистика</h2>
+            <div class="stats-container" id="statsContainer">
+                <div class="stat-card">
+                    <h3>Всего Pulls</h3>
+                    <p class="stat-value" id="totalPulls">0</p>
+                </div>
+                <div class="stat-card legendary">
+                    <h3>⭐ Legendary</h3>
+                    <p class="stat-value" id="legendaryCount">0</p>
+                </div>
+                <div class="stat-card epic">
+                    <h3>💜 Epic</h3>
+                    <p class="stat-value" id="epicCount">0</p>
+                </div>
+                <div class="stat-card rare">
+                    <h3>💙 Rare</h3>
+                    <p class="stat-value" id="rareCount">0</p>
+                </div>
+                <div class="stat-card common">
+                    <h3>⚪ Common</h3>
+                    <p class="stat-value" id="commonCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Уникальные предметы</h3>
+                    <p class="stat-value" id="uniqueItems">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Средний Pull/Legendary</h3>
+                    <p class="stat-value" id="avgPulls">0</p>
+                </div>
+            </div>
+
+            <h3>История последних Pulls</h3>
+            <div class="history-list" id="historyList">
+                <p class="loading">Загрузка истории...</p>
+            </div>
+        </div>
+    </div>
+    </div> <!-- End of app-container -->
+
+    <!-- Login Modal -->
+    <div class="modal hidden" id="loginModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Регистрация</h2>
+            <button class="close-results" style="position: absolute; top: 20px; right: 20px; width: auto; padding: 5px 10px; background: transparent; color: var(--text-secondary);" onclick="closeAuthModal()">✕</button>
+            
+            <!-- Registration Form -->
+            <form id="registerForm">
+                <input type="text" id="regUsername" placeholder="Имя пользователя" required>
+                <input type="email" id="regEmail" placeholder="Email" required>
+                <input type="password" id="regPassword" placeholder="Пароль" required>
+                <button type="submit" class="btn-primary">Зарегистрироваться</button>
+            </form>
+
+            <!-- Login Form (Hidden by default) -->
+            <form id="loginForm" class="hidden">
+                <input type="text" id="loginUsername" placeholder="Имя пользователя" required>
+                <input type="password" id="loginPassword" placeholder="Пароль" required>
+                <button type="submit" class="btn-primary">Войти</button>
+            </form>
+
+            <!-- Verification Form (Hidden by default) -->
+            <form id="verifyForm" class="hidden">
+                <p style="margin-bottom: 15px; color: #666;">Код отправлен на ваш Email (проверьте консоль сервера)</p>
+                <input type="email" id="verifyEmail" placeholder="Email" readonly required>
+                <input type="text" id="verifyCode" placeholder="Код подтверждения" required>
+                <button type="submit" class="btn-primary">Подтвердить</button>
+            </form>
+
+            <div class="or-divider">или</div>
+            <button class="btn-secondary" id="toggleAuthBtn">У меня уже есть аккаунт</button>
+        </div>
+    </div>
+
+    <!-- Admin User Management Modal -->
+    <div class="modal hidden" id="adminModal">
+        <div class="modal-content">
+            <h2>Управление пользователем</h2>
+            <p>User ID: <span id="adminTargetUserId"></span></p>
+            
+            <div class="admin-section">
+                <h3>💰 Валюта</h3>
+                <div class="input-group">
+                    <input type="number" id="adminCurrencyAmount" placeholder="Количество" value="1000">
+                    <button id="adminAddCurrencyBtn" class="btn-success">Добавить</button>
+                    <button id="adminSetCurrencyBtn" class="btn-warning">Установить</button>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>🎒 Инвентарь</h3>
+                <div class="input-group">
+                    <input type="number" id="adminItemId" placeholder="Item ID">
+                    <input type="number" id="adminItemQty" placeholder="Кол-во" value="1" style="width: 60px;">
+                    <button id="adminAddItemBtn" class="btn-primary">Выдать предмет</button>
+                </div>
+            </div>
+
+            <div class="admin-section" style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                <h3 style="color: #ff4757;">⚠️ Опасная зона</h3>
+                <button id="adminResetUserBtn" class="btn-danger" style="width: 100%;">СБРОСИТЬ ПРОГРЕСС ПОЛЬЗОВАТЕЛЯ</button>
+                <p style="font-size: 0.8em; color: #666; margin-top: 5px;">Сбрасывает валюту, уровень, удаляет коллекцию и историю.</p>
+            </div>
+
+            <button class="close-results" onclick="document.getElementById('adminModal').classList.add('hidden')">Закрыть</button>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast hidden" id="toast"></div>
+
+    <script src="game.js?v=1.2"></script>
+    <script src="snake.js?v=1.2"></script>
+    <script src="app.js?v=1.2"></script>
+</body>
+</html>

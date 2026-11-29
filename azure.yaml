@@ -1,0 +1,18 @@
+name: gacha-simulator
+metadata:
+  template: gacha-simulator-copilot
+services:
+  gacha-app:
+    project: .
+    language: java
+    host: containerapp
+    docker:
+      path: Dockerfile
+      context: .
+  gacha-frontend:
+    project: .
+    language: js
+    host: containerapp
+    docker:
+      path: frontend/Dockerfile
+      context: frontend

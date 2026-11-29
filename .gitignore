@@ -1,0 +1,32 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.env
+
+# sbt / Scala
+target/
+project/target/
+project/project/
+.bsp/
+.metals/
+.bloop/
+.cache
+.history
+lib_managed/
+src_managed/
+dist/
+*.class
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Azure Developer CLI local state
+.azure/
+
+# OS
+.DS_Store
+Thumbs.db
